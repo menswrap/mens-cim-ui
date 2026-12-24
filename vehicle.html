@@ -733,6 +733,25 @@ body::before {
     📱 綁定我的LINE
   </button>
 
+  <!-- 車輛材料移除：僅技師模式 -->
+<button
+  id="materialRemovalBtn"
+  style="
+    display:none;
+    width:100%;
+    margin-top:10px;
+    padding:14px;
+    border:1px solid rgba(255,45,141,0.5);
+    border-radius:10px;
+    background:rgba(255,45,141,0.12);
+    color:#ff2d8d;
+    font-size:15px;
+    font-weight:600;
+  "
+>
+  車輛材料移除
+</button>
+
 </div>
 
   <!-- Warranty -->
@@ -1326,6 +1345,22 @@ setTimeout(() => {
   // 🔥 綁定狀態（資料載入完成後才決定顯示）
   const bindStatus = document.getElementById("bindStatus");
   const bindBtn = document.getElementById("bindBtn");
+
+  // 車輛材料移除按鈕：只允許技師模式顯示
+const materialRemovalBtn = document.getElementById(
+  "materialRemovalBtn"
+);
+
+materialRemovalBtn.style.display = "none";
+
+const currentView = getViewType();
+
+if (
+  currentView.type === "tech" &&
+  currentView.value
+) {
+  materialRemovalBtn.style.display = "block";
+}
 
   // 每次重新載入／切換車輛時，先重置顯示狀態
   bindStatus.style.display = "none";
