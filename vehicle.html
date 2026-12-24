@@ -1186,7 +1186,49 @@ function getBorderColor(r){
   if(r <= 1/7) return "#E53935";   // 危險
   if(r <= 1/5) return "#FB8C00";   // 警告
   return "#333";
-}  
+}
+
+  // ===== 車輛材料移除：開啟身分驗證 =====
+document.getElementById("materialRemovalBtn").onclick = function(){
+
+  const view = getViewType();
+
+  // 再次確認必須是技師模式
+  if(view.type !== "tech" || !view.value){
+    return;
+  }
+
+  const modal = document.getElementById("materialRemovalModal");
+  const code = document.getElementById("materialRemovalCode");
+  const message = document.getElementById("materialRemovalMessage");
+
+  code.value = "";
+  message.textContent = "";
+
+  modal.style.display = "flex";
+  code.focus();
+};
+
+// 取消驗證
+document.getElementById("materialRemovalCancel").onclick = function(){
+  document.getElementById("materialRemovalModal").style.display = "none";
+};
+
+// 驗證按鈕：目前只測試輸入格式，不送出資料
+document.getElementById("materialRemovalVerify").onclick = function(){
+
+  const code = document.getElementById("materialRemovalCode").value.trim();
+  const message = document.getElementById("materialRemovalMessage");
+
+  if(!/^\d{9}$/.test(code)){
+    message.textContent = "請輸入完整 9 碼數字";
+    message.style.color = "#ff6b8a";
+    return;
+  }
+
+  message.textContent = "輸入格式正確，下一階段串接驗證功能。";
+  message.style.color = "#00e676";
+};
   
 // ===== 綁定 LINE和車輛=====
 document.getElementById("bindBtn").onclick = async function(){
@@ -1361,6 +1403,78 @@ if (
 ) {
   materialRemovalBtn.style.display = "block";
 }
+  <!-- 車輛材料移除：技師身分驗證視窗 -->
+<div id="materialRemovalModal"
+     style="
+       display:none;
+       position:fixed;
+       inset:0;
+       z-index:9999;
+       background:rgba(0,0,0,0.82);
+       align-items:center;
+       justify-content:center;
+       padding:20px;
+     ">
+
+  <div style="
+       width:100%;
+       max-width:360px;
+       padding:24px;
+       border-radius:16px;
+       background:#17191f;
+       border:1px solid rgba(255,45,141,0.35);
+       box-shadow:0 15px 50px rgba(0,0,0,0.6);
+     ">
+
+    <div style="font-size:18px;font-weight:700;margin-bottom:20px;">
+      車輛材料移除
+    </div>
+
+    <label for="materialRemovalCode"
+           style="display:block;color:#ccc;font-size:14px;margin-bottom:8px;">
+      身分驗證碼
+    </label>
+
+    <input
+      id="materialRemovalCode"
+      type="password"
+      inputmode="numeric"
+      maxlength="9"
+      autocomplete="off"
+      placeholder="請輸入 9 碼驗證碼"
+      style="
+        box-sizing:border-box;
+        width:100%;
+        padding:14px;
+        border-radius:8px;
+        border:1px solid #555;
+        background:#252830;
+        color:#fff;
+        font-size:18px;
+        letter-spacing:4px;
+      "
+    >
+
+    <div style="display:flex;gap:10px;margin-top:20px;">
+      <button id="materialRemovalCancel"
+              type="button"
+              style="flex:1;padding:12px;border-radius:8px;border:1px solid #555;background:#333;color:#fff;">
+        取消
+      </button>
+
+      <button id="materialRemovalVerify"
+              type="button"
+              style="flex:1;padding:12px;border-radius:8px;border:0;background:#ff2d8d;color:#fff;font-weight:700;">
+        驗證
+      </button>
+    </div>
+
+    <div id="materialRemovalMessage"
+         style="font-size:12px;color:#aaa;margin-top:14px;text-align:center;">
+    </div>
+
+  </div>
+</div>
 
   // 每次重新載入／切換車輛時，先重置顯示狀態
   bindStatus.style.display = "none";
