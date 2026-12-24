@@ -751,6 +751,78 @@ body::before {
 >
   車輛材料移除
 </button>
+<!-- 車輛材料移除：技師身分驗證視窗 -->
+<div id="materialRemovalModal"
+     style="
+       display:none;
+       position:fixed;
+       inset:0;
+       z-index:9999;
+       background:rgba(0,0,0,0.82);
+       align-items:center;
+       justify-content:center;
+       padding:20px;
+     ">
+
+  <div style="
+       width:100%;
+       max-width:360px;
+       padding:24px;
+       border-radius:16px;
+       background:#17191f;
+       border:1px solid rgba(255,45,141,0.35);
+       box-shadow:0 15px 50px rgba(0,0,0,0.6);
+     ">
+
+    <div style="font-size:18px;font-weight:700;margin-bottom:20px;">
+      車輛材料移除
+    </div>
+
+    <label for="materialRemovalCode"
+           style="display:block;color:#ccc;font-size:14px;margin-bottom:8px;">
+      身分驗證碼
+    </label>
+
+    <input
+      id="materialRemovalCode"
+      type="password"
+      inputmode="numeric"
+      maxlength="9"
+      autocomplete="off"
+      placeholder="請輸入 9 碼驗證碼"
+      style="
+        box-sizing:border-box;
+        width:100%;
+        padding:14px;
+        border-radius:8px;
+        border:1px solid #555;
+        background:#252830;
+        color:#fff;
+        font-size:18px;
+        letter-spacing:4px;
+      "
+    >
+
+    <div style="display:flex;gap:10px;margin-top:20px;">
+      <button id="materialRemovalCancel"
+              type="button"
+              style="flex:1;padding:12px;border-radius:8px;border:1px solid #555;background:#333;color:#fff;">
+        取消
+      </button>
+
+      <button id="materialRemovalVerify"
+              type="button"
+              style="flex:1;padding:12px;border-radius:8px;border:0;background:#ff2d8d;color:#fff;font-weight:700;">
+        驗證
+      </button>
+    </div>
+
+    <div id="materialRemovalMessage"
+         style="font-size:12px;color:#aaa;margin-top:14px;text-align:center;">
+    </div>
+
+  </div>
+</div>
 
 </div>
 
@@ -1403,79 +1475,7 @@ if (
 ) {
   materialRemovalBtn.style.display = "block";
 }
-  <!-- 車輛材料移除：技師身分驗證視窗 -->
-<div id="materialRemovalModal"
-     style="
-       display:none;
-       position:fixed;
-       inset:0;
-       z-index:9999;
-       background:rgba(0,0,0,0.82);
-       align-items:center;
-       justify-content:center;
-       padding:20px;
-     ">
-
-  <div style="
-       width:100%;
-       max-width:360px;
-       padding:24px;
-       border-radius:16px;
-       background:#17191f;
-       border:1px solid rgba(255,45,141,0.35);
-       box-shadow:0 15px 50px rgba(0,0,0,0.6);
-     ">
-
-    <div style="font-size:18px;font-weight:700;margin-bottom:20px;">
-      車輛材料移除
-    </div>
-
-    <label for="materialRemovalCode"
-           style="display:block;color:#ccc;font-size:14px;margin-bottom:8px;">
-      身分驗證碼
-    </label>
-
-    <input
-      id="materialRemovalCode"
-      type="password"
-      inputmode="numeric"
-      maxlength="9"
-      autocomplete="off"
-      placeholder="請輸入 9 碼驗證碼"
-      style="
-        box-sizing:border-box;
-        width:100%;
-        padding:14px;
-        border-radius:8px;
-        border:1px solid #555;
-        background:#252830;
-        color:#fff;
-        font-size:18px;
-        letter-spacing:4px;
-      "
-    >
-
-    <div style="display:flex;gap:10px;margin-top:20px;">
-      <button id="materialRemovalCancel"
-              type="button"
-              style="flex:1;padding:12px;border-radius:8px;border:1px solid #555;background:#333;color:#fff;">
-        取消
-      </button>
-
-      <button id="materialRemovalVerify"
-              type="button"
-              style="flex:1;padding:12px;border-radius:8px;border:0;background:#ff2d8d;color:#fff;font-weight:700;">
-        驗證
-      </button>
-    </div>
-
-    <div id="materialRemovalMessage"
-         style="font-size:12px;color:#aaa;margin-top:14px;text-align:center;">
-    </div>
-
-  </div>
-</div>
-
+  
   // 每次重新載入／切換車輛時，先重置顯示狀態
   bindStatus.style.display = "none";
   bindStatus.classList.remove("show");
