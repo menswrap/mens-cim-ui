@@ -824,6 +824,14 @@ body::before {
   </div>
 </div>
 
+<!-- 材料移除驗證 POST 接收框架：不影響頁面顯示 -->
+<iframe
+  id="materialRemovalPostFrame"
+  name="materialRemovalPostFrame"
+  title="材料移除驗證回應"
+  style="display:none;width:0;height:0;border:0;"
+></iframe>
+
 </div>
 
   <!-- Warranty -->
@@ -1286,11 +1294,53 @@ document.getElementById("materialRemovalCancel").onclick = function(){
   document.getElementById("materialRemovalModal").style.display = "none";
 };
 
-// 驗證按鈕：目前只測試輸入格式，不送出資料
-document.getElementById("materialRemovalVerify").onclick = function(){
+// ===== 材料移除驗證：POST 至 Apps Script =====
+// 同一頁面內重試沿用同一組 attemptKey，讓後端累計錯誤次數。
+const MATERIAL_REMOVAL_ATTEMPT_KEY =
+  (window.crypto && typeof window.crypto.randomUUID === "function")
+    ? window.crypto.randomUUID()
+    : ("MR_" + Date.now() + "_" + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2));
 
+let materialRemovalVerifyTimer = null;
+
+// 接收 Apps Script HtmlService 回傳的 postMessage。
+// 只接受由本頁指定的隱藏 iframe 傳來的訊息。
+window.addEventListener("message", function(event){
+  const frame = document.getElementById("materialRemovalPostFrame");
+  if(!frame || event.source !== frame.contentWindow) return;
+
+  const data = event.data;
+  if(!data || data.type !== "MATERIAL_REMOVAL_VERIFY_RESULT" || !data.result) return;
+
+  if(materialRemovalVerifyTimer){
+    clearTimeout(materialRemovalVerifyTimer);
+    materialRemovalVerifyTimer = null;
+  }
+
+  const result = data.result;
+  const verifyBtn = document.getElementById("materialRemovalVerify");
+  const message = document.getElementById("materialRemovalMessage");
+
+  verifyBtn.disabled = false;
+  verifyBtn.textContent = "驗證";
+
+  if(result.success && result.formUrl){
+    message.textContent = "驗證成功，正在開啟材料移除表單…";
+    message.style.color = "#00e676";
+    window.location.href = result.formUrl;
+    return;
+  }
+
+  message.textContent = result.message || "驗證失敗，請稍後再試。";
+  message.style.color = "#ff6b8a";
+});
+
+// 驗證按鈕：格式檢查通過後，以標準表單 POST 傳送，避免 fetch 跨網域限制。
+document.getElementById("materialRemovalVerify").onclick = function(){
   const code = document.getElementById("materialRemovalCode").value.trim();
   const message = document.getElementById("materialRemovalMessage");
+  const verifyBtn = document.getElementById("materialRemovalVerify");
+  const view = getViewType();
 
   if(!/^\d{9}$/.test(code)){
     message.textContent = "請輸入完整 9 碼數字";
@@ -1298,8 +1348,58 @@ document.getElementById("materialRemovalVerify").onclick = function(){
     return;
   }
 
-  message.textContent = "輸入格式正確，下一階段串接驗證功能。";
+  if(view.type !== "tech" || !view.value){
+    message.textContent = "無法確認車輛資料，請重新進入技師頁面。";
+    message.style.color = "#ff6b8a";
+    return;
+  }
+
+  if(verifyBtn.disabled) return;
+
+  const frame = document.getElementById("materialRemovalPostFrame");
+  if(!frame){
+    message.textContent = "驗證介面尚未就緒，請重新整理頁面。";
+    message.style.color = "#ff6b8a";
+    return;
+  }
+
+  verifyBtn.disabled = true;
+  verifyBtn.textContent = "驗證中…";
+  message.textContent = "正在驗證身分，請稍候…";
   message.style.color = "#00e676";
+
+  const form = document.createElement("form");
+  form.method = "POST";
+  form.action = "https://script.google.com/macros/s/AKfycbyBXU5p7oigkfwAuacwM8b84ui1EWPAiEdmbRgocoR-iviab2pjtT77y1IhedIrpPT3/exec";
+  form.target = "materialRemovalPostFrame";
+  form.acceptCharset = "UTF-8";
+
+  const fields = {
+    action: "materialRemovalVerify",
+    vehicleId: view.value,
+    code: code,
+    attemptKey: MATERIAL_REMOVAL_ATTEMPT_KEY
+  };
+
+  Object.keys(fields).forEach(function(key){
+    const input = document.createElement("input");
+    input.type = "hidden";
+    input.name = key;
+    input.value = fields[key];
+    form.appendChild(input);
+  });
+
+  document.body.appendChild(form);
+  form.submit();
+  form.remove();
+
+  materialRemovalVerifyTimer = setTimeout(function(){
+    materialRemovalVerifyTimer = null;
+    verifyBtn.disabled = false;
+    verifyBtn.textContent = "驗證";
+    message.textContent = "伺服器回應逾時，請確認網路後再試。";
+    message.style.color = "#ff6b8a";
+  }, 30000);
 };
   
 // ===== 綁定 LINE和車輛=====
