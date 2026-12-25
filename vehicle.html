@@ -1303,13 +1303,21 @@ Object.keys(groupMap).forEach(main => {
     part.innerText = "部位：" + (r.part || "未記錄");
     card.appendChild(part);
 
-    // 移除日期：使用 Removal_Date
-    const removalDate = document.createElement("div");
-    removalDate.style.fontSize = "12px";
-    removalDate.style.color = "#aaa";
-    removalDate.style.marginTop = "6px";
-    removalDate.innerText = "移除日期：" + formatDate(r.date);
-    card.appendChild(removalDate);
+    // 移除材料日期資訊
+[
+  ["施工日期：", r.installDate],
+  ["到期日期：", r.expireDate],
+  ["移除日期：", r.date]
+].forEach(([label, date]) => {
+
+  const dateEl = document.createElement("div");
+  dateEl.style.fontSize = "12px";
+  dateEl.style.color = "#aaa";
+  dateEl.style.marginTop = "6px";
+  dateEl.innerText = label + formatDate(date);
+
+  card.appendChild(dateEl);
+});
 
     // 客戶端遮罩；技師端完整姓名
     const view = getViewType();
