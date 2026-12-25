@@ -1071,9 +1071,12 @@ ${expiredLabel}
     });
 }
 
-function renderTimeline(works){
+function renderTimeline(works, removalEvents){
 
-  if(!works || works.length === 0){
+    works = Array.isArray(works) ? works : [];
+  removalEvents = Array.isArray(removalEvents) ? removalEvents : [];
+
+  if(works.length === 0 && removalEvents.length === 0){
     console.log("⚠️ timeline 沒資料");
     return;
   }
@@ -1235,6 +1238,96 @@ Object.keys(groupMap).forEach(main => {
       container.appendChild(card);
     });
 
+  });
+    // ===== 材料移除紀錄 =====
+  // 不改變原施工紀錄排序；移除事件依 Apps Script 傳入的 Timestamp 順序顯示。
+
+  removalEvents.forEach(r => {
+
+    const dateEl = document.createElement("div");
+    dateEl.style.margin = "20px 0 10px";
+    dateEl.style.fontSize = "13px";
+    dateEl.style.color = "#aaa";
+    dateEl.innerText = formatDate(r.date);
+    container.appendChild(dateEl);
+
+    const card = document.createElement("div");
+    card.className = "card timeline-item";
+    card.style.position = "relative";
+    card.style.paddingLeft = "20px";
+    card.style.borderLeft = "2px solid rgba(255,45,141,0.35)";
+
+    // 左側移除事件標記
+    const dot = document.createElement("div");
+    dot.style.position = "absolute";
+    dot.style.left = "-6px";
+    dot.style.top = "18px";
+    dot.style.width = "10px";
+    dot.style.height = "10px";
+    dot.style.borderRadius = "50%";
+    dot.style.background = "#ff2d8d";
+    dot.style.boxShadow = "0 0 8px rgba(255,45,141,0.6)";
+    card.appendChild(dot);
+
+    // 事件標題
+    const title = document.createElement("div");
+    title.style.fontSize = "13px";
+    title.style.marginBottom = "8px";
+    title.style.color = "#ff2d8d";
+    title.innerText = "[材料移除]";
+    card.appendChild(title);
+
+    // 材料名稱
+    const name = document.createElement("div");
+    name.style.fontSize = "14px";
+    name.style.color = "#fff";
+    name.style.fontWeight = "600";
+    name.innerText = r.name || "未記錄材料";
+    card.appendChild(name);
+
+    // 批號
+    if(r.batch){
+      const batch = document.createElement("div");
+      batch.style.fontSize = "12px";
+      batch.style.color = "#999";
+      batch.style.marginTop = "5px";
+      batch.innerText = "Batch: " + r.batch;
+      card.appendChild(batch);
+    }
+
+    // 施工部位
+    const part = document.createElement("div");
+    part.style.fontSize = "13px";
+    part.style.color = "#ccc";
+    part.style.marginTop = "6px";
+    part.innerText = "部位：" + (r.part || "未記錄");
+    card.appendChild(part);
+
+    // 移除日期：使用 Removal_Date
+    const removalDate = document.createElement("div");
+    removalDate.style.fontSize = "12px";
+    removalDate.style.color = "#aaa";
+    removalDate.style.marginTop = "6px";
+    removalDate.innerText = "移除日期：" + formatDate(r.date);
+    card.appendChild(removalDate);
+
+    // 客戶端遮罩；技師端完整姓名
+    const view = getViewType();
+    const technician = view.type === "tech"
+      ? (r.techFull || r.tech)
+      : r.tech;
+
+    if(technician){
+      const tech = document.createElement("div");
+      tech.style.fontSize = "12px";
+      tech.style.color = "#aaa";
+      tech.style.textAlign = "right";
+      tech.style.marginTop = "10px";
+      tech.innerText = technician;
+      card.appendChild(tech);
+    }
+
+    container.appendChild(card);
   });
 }
   
@@ -1559,7 +1652,10 @@ function handleData(data){
   renderWarranty(data.materials || []);
 
   // 🔥 時間軸
-  renderTimeline(data.works || []);
+  renderTimeline(
+  data.works || [],
+  data.removalEvents || []
+);
 
         // 🔥 重動畫：資料回來才跑（高級感關鍵）
 setTimeout(() => {
