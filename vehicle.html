@@ -1303,14 +1303,31 @@ const MATERIAL_REMOVAL_ATTEMPT_KEY =
 
 let materialRemovalVerifyTimer = null;
 
-// 接收 Apps Script HtmlService 回傳的 postMessage。
-// 只接受由本頁指定的隱藏 iframe 傳來的訊息。
+// 接收 Apps Script HtmlService 回傳的 postMessage
 window.addEventListener("message", function(event){
+
   const frame = document.getElementById("materialRemovalPostFrame");
-  if(!frame || event.source !== frame.contentWindow) return;
+
+  if(!frame) return;
+
+  // 確認訊息來自 Google Apps Script 相關網域
+  const allowedOrigin =
+    event.origin === "https://script.google.com" ||
+    event.origin.endsWith(".googleusercontent.com");
+
+  if(!allowedOrigin) return;
 
   const data = event.data;
-  if(!data || data.type !== "MATERIAL_REMOVAL_VERIFY_RESULT" || !data.result) return;
+
+  if(
+    !data ||
+    data.type !== "MATERIAL_REMOVAL_VERIFY_RESULT" ||
+    !data.result
+  ){
+    return;
+  }
+
+  console.log("MR VERIFY RESULT:", data.result);
 
   if(materialRemovalVerifyTimer){
     clearTimeout(materialRemovalVerifyTimer);
@@ -1318,21 +1335,30 @@ window.addEventListener("message", function(event){
   }
 
   const result = data.result;
-  const verifyBtn = document.getElementById("materialRemovalVerify");
-  const message = document.getElementById("materialRemovalMessage");
+
+  const verifyBtn =
+    document.getElementById("materialRemovalVerify");
+
+  const message =
+    document.getElementById("materialRemovalMessage");
 
   verifyBtn.disabled = false;
   verifyBtn.textContent = "驗證";
 
   if(result.success && result.formUrl){
+
     message.textContent = "驗證成功，正在開啟材料移除表單…";
     message.style.color = "#00e676";
+
     window.location.href = result.formUrl;
     return;
   }
 
-  message.textContent = result.message || "驗證失敗，請稍後再試。";
+  message.textContent =
+    result.message || "驗證失敗，請稍後再試。";
+
   message.style.color = "#ff6b8a";
+
 });
 
 // 驗證按鈕：格式檢查通過後，以標準表單 POST 傳送，避免 fetch 跨網域限制。
